@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://talyami.github.io/sitemap.xml

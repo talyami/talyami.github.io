@@ -1,0 +1,33 @@
+name: Submit Root & Tool URLs to IndexNow (Bing, DuckDuckGo, Copilot, ChatGPT Search, Yandex)
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  ping-indexnow:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Wait 40s for GitHub Pages CDN propagation and POST IndexNow batch
+        run: |
+          sleep 40
+          node - <<'EOF'
+          const host = 'talyami.github.io';
+          const key = '8f4e2c1a9b7d6e3f5a0c4b8d2e1f9a3c';
+          const urlList = ["https://talyami.github.io/","https://talyami.github.io/whatnot-frozen-payout-calculator.html","https://talyami.github.io/buy-me-a-coffee-suspended-funds-calculator.html","https://talyami.github.io/salon-marketplace-fee-audit-calculator.html","https://talyami.github.io/bark-credit-expiry-roi-calculator.html","https://talyami.github.io/artificial-streaming-royalty-hold-calculator.html","https://talyami.github.io/adobe-stock-suspension-evidence-checklist.html","https://talyami.github.io/freelance-minimum-rate-calculator.html","https://talyami.github.io/n8n-setup.html","https://talyami.github.io/n8n-invoice-extractor/","https://talyami.github.io/n8n-invoice-extractor/n8n-3-migration-checker.html","https://talyami.github.io/n8n-invoice-extractor/cost-calculator.html","https://talyami.github.io/n8n-invoice-extractor/guides/n8n-ollama-docker-groq-openai.html","https://talyami.github.io/n8n-invoice-extractor/guides/4-bugs-gmail-invoice-n8n.html"];
+          const payload = {
+            host,
+            key,
+            keyLocation: 'https://talyami.github.io/' + key + '.txt',
+            urlList
+          };
+          const res = await fetch('https://api.indexnow.org/indexnow', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json; charset=utf-8' },
+            body: JSON.stringify(payload)
+          });
+          console.log('IndexNow HTTP status:', res.status, await res.text());
+          if (res.status >= 400) process.exit(1);
+          EOF
